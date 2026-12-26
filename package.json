@@ -1,17 +1,21 @@
 {
     "name": "@prism-dev/nexus",
-    "version": "1.2.3",
+    "version": "2.0.0",
     "description": "A lightweight, event-driven, layer-stack framework for building modular Node.js applications with TypeScript.",
     "main": "dist/index.js",
     "types": "dist/index.d.ts",
     "scripts": {
-        "build": "npx tsc",
-        "clean": "rm -rf dist coverage",
-        "test": "jest",
-        "test:verbose": "jest --verbose",
-        "test:watch": "jest --watch",
-        "test:coverage": "jest --coverage",
-        "test:ci": "jest --ci"
+        "build": "tsc -p tsconfig.json",
+        "clean": "node -e \"for (const path of ['dist', 'coverage']) require('node:fs').rmSync(path, { recursive: true, force: true })\"",
+        "test": "vitest run",
+        "test:verbose": "vitest run --reporter=verbose",
+        "test:watch": "vitest",
+        "test:coverage": "vitest run --coverage",
+        "test:ci": "vitest run --reporter=default",
+        "test:types": "tsc -p tsconfig.test.json",
+        "lint": "biome lint src tests",
+        "format": "prettier --write \"src/**/*.ts\" \"tests/**/*.ts\" README.md vitest.config.js tsconfig.json tsconfig.test.json package.json biome.json .prettierrc.json",
+        "format:check": "prettier --check \"src/**/*.ts\" \"tests/**/*.ts\" README.md vitest.config.js tsconfig.json tsconfig.test.json package.json biome.json .prettierrc.json"
     },
     "files": [
         "dist"
@@ -39,10 +43,12 @@
     "license": "MIT",
     "type": "commonjs",
     "devDependencies": {
-        "@types/jest": "^30.0.0",
-        "@types/node": "^24.10.0",
-        "jest": "^30.2.0",
-        "ts-jest": "^29.4.5",
-        "typescript": "^5.9.3"
+        "@biomejs/biome": "^2.6.12",
+        "@types/node": "^26.6.12",
+        "@vitest/coverage-v8": "^5.1.2",
+        "prettier": "^3.10.3",
+        "typescript": "^7.1.2",
+        "vite": "^8.4.6",
+        "vitest": "^5.1.2"
     }
 }
