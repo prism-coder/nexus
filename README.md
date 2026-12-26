@@ -1,6 +1,6 @@
 # Nexus
 
-![Nexus. The composable backend. Build with intention](Assets/Nexus%20-%20Card.png "Nexus Banner")
+![Nexus. The composable backend. Build with intention](assets/Nexus%20-%20Card.png "Nexus Banner")
 
 **A lightweight, event-driven, layer-stack framework for building modular Node.js applications with TypeScript.**
 
@@ -20,15 +20,15 @@ This structure allows you to build complex applications where components are com
 
 ## Key Features
 
-* **Layer Stack:** A powerful middleware-like system. Push layers and overlays to manage logic flow.
+- **Layer Stack:** A powerful middleware-like system. Push layers and overlays to manage logic flow.
 
-* **Event-Driven:** A global EventBus (Pub/Sub) allows deep decoupling between modules.
+- **Event-Driven:** A global EventBus (Pub/Sub) allows deep decoupling between modules.
 
-* **Simple DI:** Built-in ServiceLocator for clean dependency injection.
+- **Simple DI:** Built-in ServiceLocator for clean dependency injection.
 
-* **Lightweight:** Zero external dependencies in the core.
+- **Lightweight:** Zero external dependencies in the core.
 
-* **Type-Safe:** Written entirely in TypeScript.
+- **Type-Safe:** Written entirely in TypeScript.
 
 ## Nexus CLI
 
@@ -41,35 +41,36 @@ To speed up development and ensure best practices, we highly recommend using the
 ```bash
 npm install -g @prism-dev/nexus-cli
 ```
+
 ### Capabilities
 
 The CLI allows you to instantly generate:
 
-* **Projects:** `nexus create:project <project-name>` *(Sets up TS, directory structure, and config)*
+- **Projects:** `nexus create:project <project-name>` _(Sets up TS, directory structure, and config)_
 
-* **Layers:** `nexus create:layer <LayerName>`
+- **Layers:** `nexus create:layer <LayerName>`
 
-* **Events:** `nexus create:event <EventName>`
+- **Events:** `nexus create:event <EventName>`
 
-* **Services:** `nexus create:service <ServiceName>`
+- **Services:** `nexus create:service <ServiceName>`
 
 ## Ideal For
 
 Nexus is perfect for any application that benefits from a clear separation of concerns:
 
-* Event-driven Microservices
+- Event-driven Microservices
 
-* Backend APIs (REST, GraphQL)
+- Backend APIs (REST, GraphQL)
 
-* Real-time applications (WebSockets)
+- Real-time applications (WebSockets)
 
-* Chat Bots (Discord, Slack, etc.)
+- Chat Bots (Discord, Slack, etc.)
 
-* Game server backends
+- Game server backends
 
 ## Basic Usage
 
-Here is what a minimal `app-api` application looks like using `Nexus`. *(Note: You can generate a full project structure automatically using the CLI).*
+Here is what a minimal `app-api` application looks like using `Nexus`. _(Note: You can generate a full project structure automatically using the CLI)._
 
 `main.ts`
 
@@ -80,22 +81,22 @@ import {
     Event,
     Layer,
     Log,
-    ServiceLocator
+    ServiceLocator,
 } from "@prism-dev/nexus";
 
 // 1. Define a simple Layer.
 class MyLayer extends Layer {
-    OnAttach(): void {
-        Log.Info("MyLayer Attached!");
+    onAttach(): void {
+        Log.info("MyLayer Attached!");
         // You can get services anywhere.
-        // const config = ServiceLocator.Get(ConfigService);
+        // const config = ServiceLocator.get(ConfigService);
     }
 
-    OnDetach(): void {}
-    OnUpdate(ts: number): void {}
+    onDetach(): void {}
+    onUpdate(ts: number): void {}
 
-    OnEvent(event: Event): void {
-        Log.Info(`MyLayer saw event: ${event.Name}`);
+    onEvent(event: Event): void {
+        Log.info(`MyLayer saw event: ${event.Name}`);
     }
 }
 
@@ -105,21 +106,21 @@ class MyLayer extends Layer {
     const app: Application = new Application(spec);
 
     try {
-        // 3. Register & Initialize Services.
-        // app.RegisterService(ConfigService, new ConfigService());
-        await app.InitializeServices();
+        // 3. register & initialize Services.
+        // app.registerService(ConfigService, new ConfigService());
+        await app.initializeServices();
     } catch (error: any) {
-        Log.Error(`Failed to initialize services!: ${error.message}`);
+        Log.error(`Failed to initialize services!: ${error.message}`);
         process.exit(1);
     }
-    
+
     // 4. Push Layers.
-    app.PushLayer(new MyLayer());
+    app.pushLayer(new MyLayer());
 
-    // 5. Run the Application.
-    app.Run();
+    // 5. run the Application.
+    app.run();
 
-    // 6. Handle shutdown.
-    process.on('SIGINT', () => app.Close());
+    // 6. handle shutdown.
+    process.on("SIGINT", () => app.close());
 })();
 ```
