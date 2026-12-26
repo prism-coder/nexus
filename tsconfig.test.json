@@ -2,13 +2,8 @@
     "extends": "./tsconfig.json",
     "compilerOptions": {
         "rootDir": ".",
-        "types": [
-            "node",
-            "jest"
-        ]
+        "noEmit": true,
+        "types": ["node", "vitest/globals"]
     },
-    "include": [
-        "Source/**/*",
-        "Tests/**/*"
-    ]
+    "include": ["src/**/*", "tests/**/*"]
 }
