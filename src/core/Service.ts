@@ -1,10 +1,10 @@
 /**
  * Base abstract class for all Services.
- * 
+ *
  * Services are typically long-lived objects that handle
  * infrastructure concerns like database connections,
  * API clients, configuration, etc.
- * 
+ *
  * They are managed by the Application's `ServiceContainer`.
  *
  * @export
@@ -18,17 +18,17 @@
  * export class ConfigService extends Service {
  *     private port: number = 3000;
  *
- *     public async OnInitialize(): Promise<void> {
+ *     public async onInitialize(): Promise<void> {
  *         // Load .env file, etc.
  *         this.port = parseInt(process.env.PORT || '3000', 10);
- *         Log.Info("ConfigService Initialized");
+ *         Log.info("ConfigService initialized");
  *     }
  *
- *     public async OnShutdown(): Promise<void> {
- *         Log.Info("ConfigService Shut Down");
+ *     public async onShutdown(): Promise<void> {
+ *         Log.info("ConfigService Shut Down");
  *     }
  *
- *     public GetPort(): number {
+ *     public getPort(): number {
  *         return this.port;
  *     }
  * }
@@ -46,25 +46,25 @@ export abstract class Service {
 
     /**
      * Method that fires when the `Service` is initialized
-     * by the `Application` (via `app.InitializeServices()`).
+     * by the `Application` (via `app.initializeServices()`).
      *
      * @returns {Promise<void>}
      * @memberof Service
      */
-    public async Initialize(): Promise<void> {
-        await this.OnInitialize();
+    public async initialize(): Promise<void> {
+        await this.onInitialize();
         this.Initialized = true;
     }
 
     /**
      * Method that fires when the `Service` is shut down.
-     * (via `app.Close()`).
+     * (via `app.close()`).
      *
      * @returns {Promise<void>}
      * @memberof Service
      */
-    public async Shutdown(): Promise<void> {
-        await this.OnShutdown();
+    public async shutdown(): Promise<void> {
+        await this.onShutdown();
         this.Initialized = false;
     }
 
@@ -74,7 +74,7 @@ export abstract class Service {
      * @returns {boolean} `true` if the `Service` has been initialized, `false` otherwise.
      * @memberof Service
      */
-    public IsInitialized(): boolean {
+    public isInitialized(): boolean {
         return this.Initialized;
     }
 
@@ -87,7 +87,7 @@ export abstract class Service {
      * @returns {Promise<void>}
      * @memberof Service
      */
-    abstract OnInitialize(): Promise<void>;
+    abstract onInitialize(): Promise<void>;
 
     /**
      * `Service` shutdown logic.
@@ -98,5 +98,5 @@ export abstract class Service {
      * @returns {Promise<void>}
      * @memberof Service
      */
-    abstract OnShutdown(): Promise<void>;
+    abstract onShutdown(): Promise<void>;
 }

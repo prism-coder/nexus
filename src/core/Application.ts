@@ -1,11 +1,11 @@
-import { Log, LogSpecification } from "./Log";
-import { Layer } from "./Layer";
-import { Event } from "./Event";
+import { Log, type LogSpecification } from "./Log";
+import type { Layer } from "./Layer";
+import type { Event } from "./Event";
 import { LayerStack } from "./LayerStack";
 import { EventBus } from "./EventBus";
-import { ServiceContainer, ServiceIdentifier } from "./ServiceContainer";
+import { ServiceContainer, type ServiceIdentifier } from "./ServiceContainer";
 import { ServiceLocator } from "./ServiceLocator";
-import { Service } from "./Service";
+import type { Service } from "./Service";
 import { InvalidArgumentError } from "./Errors";
 
 /**
@@ -24,7 +24,7 @@ export interface ApplicationSpecification {
     Name: string;
 
     /**
-     * If `true`, the application will run a continuous update loop (`Tick`).
+     * If `true`, the application will run a continuous update loop (`tick`).
      * This is useful for real-time applications like games or simulations.
      * If `false` or `undefined`, the application will run in Event-Driven mode
      * (no loop), which is ideal for REST APIs or WebSockets services to save resources.
@@ -37,7 +37,7 @@ export interface ApplicationSpecification {
 
 /**
  * The main `Application` class.
- * 
+ *
  * It is responsible for managing the `ServiceContainer`,
  * `LayerStack`, and the main application loop.
  *
@@ -47,11 +47,11 @@ export interface ApplicationSpecification {
  * ```typescript
  * // Example 1: API Mode (Default)
  * const app = new Application({ Name: "MyAPI" });
- * app.Run(); // Runs without a loop, waiting for events.
+ * app.run(); // Runs without a loop, waiting for events.
  *
  * // Example 2: Game Loop Mode
  * const app = new Application({ Name: "MyGame", RunLoop: true });
- * app.Run(); // Starts the continuous Tick loop.
+ * app.run(); // Starts the continuous tick loop.
  * ```
  */
 export class Application {
@@ -118,47 +118,45 @@ export class Application {
      * @memberof Application
      */
     constructor(specification: ApplicationSpecification) {
-        if (!specification.Name || !specification.Name.trim()) {
+        if (!specification.Name?.trim()) {
             throw new InvalidArgumentError(
-                "Application::constructor - 'Name' must be a non-empty string."
+                "Application::constructor - 'Name' must be a non-empty string.",
             );
         }
 
         this.specification = specification;
 
-        this.Initialize();
+        this.initialize();
     }
 
     /**
      * Starts the application.
      *
      * If `RunLoop` is `true`, it starts the non-blocking main loop, which will
-     * begin processing `OnUpdate` ticks for all layers.
+     * begin processing `onUpdate` ticks for all layers.
      * Otherwise, it runs in Event-Driven mode.
      *
      * @memberof Application
      */
-    public Run(): void {
-        Log.Info("Application::Run - Starting Application");
+    public run(): void {
+        Log.info("Application::run - Starting Application");
 
         // Set the `running` flag.
         this.running = true;
 
-        // Only start the `Tick` if the configuration requests it.
+        // Only start the `tick` if the configuration requests it.
         if (this.specification.RunLoop) {
-            Log.Info("Application::Run - Starting Main Loop (Tick Mode)");
+            Log.info("Application::run - Starting Main Loop (tick Mode)");
 
-            // Initialize `lastTickTime` *before* starting the loop.
+            // initialize `lastTickTime` *before* starting the loop.
             this.lastTickTime = Date.now();
 
             // Start the first tick.
-            // The Tick() method will schedule itself to run again,
+            // The tick() method will schedule itself to run again,
             // creating the non-blocking loop.
-            this.Tick();
+            this.tick();
         } else {
-            Log.Info(
-                "Application::Run - Started in Event-Driven Mode (No Loop)"
-            );
+            Log.info("Application::run - Started in Event-Driven Mode (No Loop)");
 
             // Node.js will keep the process alive as long as there
             // are active event listeners (such as the HTTP server).
@@ -173,11 +171,11 @@ export class Application {
      * @private
      * @memberof Application
      */
-    private Tick(): void {
+    private tick(): void {
         // If `running` was set to false
-        // we stop the loop and run `Shutdown`.
+        // we stop the loop and run `shutdown`.
         if (!this.running) {
-            this.Shutdown();
+            this.shutdown();
 
             return;
         }
@@ -189,17 +187,16 @@ export class Application {
 
         // Propagate update to the `LayerStack`.
         try {
-            this.layerStack.OnUpdate(timestep);
-        } catch (error: any) {
-            Log.Error(
-                `Application::Tick - Unhandled error in LayerStack.OnUpdate: ${error.message}`
-            );
-            this.Close();
+            this.layerStack.onUpdate(timestep);
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            Log.error(`Application::tick - Unhandled error in LayerStack.onUpdate: ${message}`);
+            this.close();
             return;
         }
 
         // Schedule the next tick.
-        setImmediate(this.Tick.bind(this));
+        setImmediate(this.tick.bind(this));
     }
 
     /**
@@ -213,14 +210,13 @@ export class Application {
      * @param {Event} event The `Event` to emit.
      * @memberof Application
      */
-    public EmitEvent(event: Event): void {
+    public emitEvent(event: Event): void {
         // Propagate event to the layer stack.
         try {
-            this.layerStack.OnEvent(event);
-        } catch (error: any) {
-            Log.Error(
-                `Application::EmitEvent - Unhandled error in LayerStack.OnEvent: ${error.message}`
-            );
+            this.layerStack.onEvent(event);
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            Log.error(`Application::emitEvent - Unhandled error in LayerStack.onEvent: ${message}`);
         }
     }
 
@@ -232,27 +228,27 @@ export class Application {
      * @param {Layer} layer The `Layer` instance to push.
      * @memberof Application
      */
-    public PushLayer(layer: Layer): void {
-        this.layerStack.PushLayer(layer);
+    public pushLayer(layer: Layer): void {
+        this.layerStack.pushLayer(layer);
     }
 
     /**
      * Pushes an Overlay onto the `LayerStack`.
      *
-     * Overlays are always processed *after* regular layers for `OnUpdate`,
-     * but *before* regular layers for `OnEvent`.
+     * Overlays are always processed *after* regular layers for `onUpdate`,
+     * but *before* regular layers for `onEvent`.
      *
      * @param {Layer} overlay The Overlay instance to push.
      * @memberof Application
      */
-    public PushOverlay(overlay: Layer): void {
-        this.layerStack.PushOverlay(overlay);
+    public pushOverlay(overlay: Layer): void {
+        this.layerStack.pushOverlay(overlay);
     }
 
     /**
      * Registers a `Service` instance with the `Application`'s container.
      *
-     * This must be called *before* `InitializeServices()`.
+     * This must be called *before* `initializeServices()`.
      *
      * @template T
      * @param {ServiceIdentifier<T>} identifier The `Service` class.
@@ -260,22 +256,17 @@ export class Application {
      * @memberof Application
      * @example
      * ```typescript
-     * app.RegisterService(DatabaseService, new DatabaseService());
+     * app.registerService(DatabaseService, new DatabaseService());
      * ```
      */
-    public RegisterService<T extends Service>(
-        identifier: ServiceIdentifier<T>,
-        instance: T
-    ): void {
-        Log.Info(
-            `Application::RegisterService - Registering service: ${identifier.name}`
-        );
+    public registerService<T extends Service>(identifier: ServiceIdentifier<T>, instance: T): void {
+        Log.info(`Application::registerService - Registering service: ${identifier.name}`);
 
-        this.serviceContainer.Register(identifier, instance);
+        this.serviceContainer.register(identifier, instance);
     }
 
     /**
-     * Calls the `Initialize()` method on all registered services.
+     * Calls the `initialize()` method on all registered services.
      *
      * This must be called *after* registering all services
      * and *before* pushing layers that depend on them.
@@ -283,8 +274,8 @@ export class Application {
      * @returns {Promise<void>}
      * @memberof Application
      */
-    public async InitializeServices(): Promise<void> {
-        await this.serviceContainer.Initialize();
+    public async initializeServices(): Promise<void> {
+        await this.serviceContainer.initialize();
     }
 
     /**
@@ -294,26 +285,26 @@ export class Application {
      *
      * @memberof Application
      */
-    public Close(): void {
-        Log.Info("Application::Close - Closing the Application");
+    public close(): void {
+        Log.info("Application::close - Closing the Application");
 
         if (this.closing) {
-            Log.Warning(
-                "Application::Close - Close() was called more than once. Ignoring duplicate call."
+            Log.warning(
+                "Application::close - close() was called more than once. Ignoring duplicate call.",
             );
             return;
         }
 
         this.closing = true;
 
-        // This will be detected by the `Tick()` method,
-        // which will then trigger `Shutdown()`.
+        // This will be detected by the `tick()` method,
+        // which will then trigger `shutdown()`.
         this.running = false;
 
         // If we are NOT in a loop, we need to trigger shutdown manually immediately,
-        // because the Tick() won't be there to detect `running = false`.
+        // because the tick() won't be there to detect `running = false`.
         if (!this.specification.RunLoop) {
-            this.Shutdown();
+            this.shutdown();
         }
     }
 
@@ -323,7 +314,7 @@ export class Application {
      * @returns {ApplicationSpecification}
      * @memberof Application
      */
-    public GetSpecification(): ApplicationSpecification {
+    public getSpecification(): ApplicationSpecification {
         return this.specification;
     }
 
@@ -333,7 +324,7 @@ export class Application {
      * @returns {ServiceContainer}
      * @memberof Application
      */
-    public GetServiceContainer(): ServiceContainer {
+    public getServiceContainer(): ServiceContainer {
         return this.serviceContainer;
     }
 
@@ -344,24 +335,24 @@ export class Application {
      * @private
      * @memberof Application
      */
-    private Initialize(): void {
-        Log.Info("Application::Initialize - Initializing the Application");
+    private initialize(): void {
+        Log.info("Application::initialize - Initializing the Application");
 
         // Create the `LogSpecification`.
         const logSpecification: LogSpecification = {
             Name: this.specification.Name,
         };
 
-        // Initialize the Log.
-        Log.Initialize(logSpecification);
+        // initialize the Log.
+        Log.initialize(logSpecification);
 
-        // Initialize the `EventBus`.
-        EventBus.Initialize(this.EmitEvent.bind(this));
+        // initialize the `EventBus`.
+        EventBus.initialize(this.emitEvent.bind(this));
 
-        // Initialize the `ServiceLocator`.
-        ServiceLocator.Initialize(this.serviceContainer);
+        // initialize the `ServiceLocator`.
+        ServiceLocator.initialize(this.serviceContainer);
 
-        Log.Info("Application::Initialize - Application has been initialized");
+        Log.info("Application::initialize - Application has been initialized");
     }
 
     /**
@@ -370,28 +361,26 @@ export class Application {
      * @private
      * @memberof Application
      */
-    private async Shutdown(): Promise<void> {
-        Log.Info("Application::Shutdown - Shutting down the Application");
+    private async shutdown(): Promise<void> {
+        Log.info("Application::shutdown - Shutting down the Application");
 
         // Shut down all services first.
         try {
-            await this.serviceContainer.Shutdown();
-        } catch (error: any) {
-            Log.Error(
-                `Application::Shutdown - ServiceContainer failed to shut down: ${error.message}`
-            );
+            await this.serviceContainer.shutdown();
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            Log.error(`Application::shutdown - ServiceContainer failed to shut down: ${message}`);
         }
 
         // Then shut down the `LayerStack`.
         try {
-            this.layerStack.Shutdown();
-        } catch (error: any) {
-            Log.Error(
-                `Application::Shutdown - LayerStack failed to shutdown: ${error.message}`
-            );
+            this.layerStack.shutdown();
+        } catch (error: unknown) {
+            const message = error instanceof Error ? error.message : String(error);
+            Log.error(`Application::shutdown - LayerStack failed to shutdown: ${message}`);
         }
 
-        Log.Info("Application::Shutdown - Shutdown complete. Exiting process.");
+        Log.info("Application::shutdown - shutdown complete. Exiting process.");
 
         process.exit(0);
     }

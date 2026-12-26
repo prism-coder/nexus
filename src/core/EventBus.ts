@@ -1,4 +1,4 @@
-import { Event } from "./Event";
+import type { Event } from "./Event";
 import { Log } from "./Log";
 import { AlreadyInitializedError, InvalidArgumentError, NotInitializedError } from "./Errors";
 
@@ -10,7 +10,7 @@ type EventEmitFunction = (event: Event) => void;
  * Layers, Services or any other part of the application can use this
  * to send events into the `LayerStack` without needing a direct
  * reference to the `Application` instance.
- * 
+ *
  * It acts as a `ServiceLocator` for event emitting.
  *
  * @export
@@ -24,7 +24,7 @@ type EventEmitFunction = (event: Event) => void;
  * // ...
  * const payload = { userId: '123', username: 'api-user' };
  * const event = new UserRegisteredEvent(payload);
- * EventBus.Emit(event);
+ * EventBus.emit(event);
  * ```
  */
 export class EventBus {
@@ -44,27 +44,27 @@ export class EventBus {
      * This method should *only* be called by the `Application` upon startup.
      *
      * @static
-     * @param {EventEmitFunction} emitFn The Application's internal `EmitEvent` function.
+     * @param {EventEmitFunction} emitFn The Application's internal `emitEvent` function.
      * @internal
      * @throws {InvalidArgumentError} If `emitFn` is null or undefined.
      * @throws {AlreadyInitializedError} If the `EventBus` has already been initialized.
      * @memberof EventBus
      */
-    public static Initialize(emitFn: EventEmitFunction): void {
+    public static initialize(emitFn: EventEmitFunction): void {
         if (!emitFn) {
             throw new InvalidArgumentError(
-                "EventBus::Initialize - 'emitFn' must not be null or undefined."
+                "EventBus::initialize - 'emitFn' must not be null or undefined.",
             );
         }
 
         if (this.emitFunction) {
             throw new AlreadyInitializedError(
-                "EventBus::Initialize - EventBus has already been initialized! "
-                + "Did you call 'EventBus.Initialize()' more than once?"
+                "EventBus::initialize - EventBus has already been initialized! " +
+                    "Did you call 'EventBus.initialize()' more than once?",
             );
         }
 
-        Log.Info("EventBus::Initialize - Initializing the EventBus");
+        Log.info("EventBus::initialize - Initializing the EventBus");
 
         this.emitFunction = emitFn;
     }
@@ -78,12 +78,12 @@ export class EventBus {
      * @throws {NotInitializedError} If `EventBus` hasn't been initialized.
      * @memberof EventBus
      */
-    public static Emit(event: Event): void {
+    public static emit(event: Event): void {
         if (!this.emitFunction) {
             // This is a developer error, so we throw.
             throw new NotInitializedError(
-                "EventBus::Emit - EventBus has not been initialized! " +
-                "Did you forget to call 'EventBus.Initialize()'?"
+                "EventBus::emit - EventBus has not been initialized! " +
+                    "Did you forget to call 'EventBus.initialize()'?",
             );
         }
 

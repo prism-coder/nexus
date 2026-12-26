@@ -1,17 +1,13 @@
-import {
-    Event,
-    EventCategory,
-    EventHandler,
-    InvalidArgumentError,
-    Log
-} from "../../Source";
+import { vi } from "vitest";
+
+import { Event, EventCategory, EventHandler, InvalidArgumentError, Log } from "../../src";
 
 const EventType = {
     Test: {
         A: "Test:A",
         B: "Test:B",
-    }
-}
+    },
+};
 
 class TestEventA extends Event {
     Name = "TestA";
@@ -50,6 +46,24 @@ describe("EventHandler", () => {
         expect(() => new EventHandler(badEvent)).toThrow(InvalidArgumentError);
     });
 
+    it("should accept the zero-valued None category", () => {
+        const noneEvent = {
+            Category: EventCategory.None,
+            Type: "Test:None",
+        } as unknown as Event;
+
+        expect(() => new EventHandler(noneEvent)).not.toThrow();
+    });
+
+    it("should accept combined category flags", () => {
+        const combinedEvent = {
+            Category: EventCategory.Database | EventCategory.Network,
+            Type: "Test:Combined",
+        } as unknown as Event;
+
+        expect(() => new EventHandler(combinedEvent)).not.toThrow();
+    });
+
     it("should throw InvalidArgumentError if constructed with an event that has a null type", () => {
         const badEvent = { Category: EventCategory.Custom, Type: null } as unknown as Event;
         expect(() => new EventHandler(badEvent)).toThrow(InvalidArgumentError);
@@ -60,36 +74,40 @@ describe("EventHandler", () => {
         expect(() => new EventHandler(badEvent)).toThrow(InvalidArgumentError);
     });
 
-    it("should throw InvalidArgumentError if Handle receives a null/undefined type", async () => {
+    it("should throw InvalidArgumentError if handle receives a null/undefined type", async () => {
         const handler = new EventHandler(eventA);
-        await expect(handler.Handle(null as unknown as string, jest.fn())).rejects.toThrow(InvalidArgumentError);
+        await expect(handler.handle(null as unknown as string, vi.fn())).rejects.toThrow(
+            InvalidArgumentError,
+        );
     });
 
-    it("should throw InvalidArgumentError if Handle receives an empty type string", async () => {
+    it("should throw InvalidArgumentError if handle receives an empty type string", async () => {
         const handler = new EventHandler(eventA);
-        await expect(handler.Handle("   ", jest.fn())).rejects.toThrow(InvalidArgumentError);
+        await expect(handler.handle("   ", vi.fn())).rejects.toThrow(InvalidArgumentError);
     });
 
-    it("should throw InvalidArgumentError if Handle receives a null handler", async () => {
+    it("should throw InvalidArgumentError if handle receives a null handler", async () => {
         const handler = new EventHandler(eventA);
-        await expect(handler.Handle(EventType.Test.A, null as unknown as () => boolean)).rejects.toThrow(InvalidArgumentError);
+        await expect(
+            handler.handle(EventType.Test.A, null as unknown as () => boolean),
+        ).rejects.toThrow(InvalidArgumentError);
     });
 
-    it("should call the handler for the correct event type", () => {
+    it("should call the handler for the correct event type", async () => {
         const handler = new EventHandler(eventA);
-        const mockCallback = jest.fn(() => false);
+        const mockCallback = vi.fn(() => false);
 
-        handler.Handle(EventType.Test.A, mockCallback);
+        await handler.handle(EventType.Test.A, mockCallback);
 
         expect(mockCallback).toHaveBeenCalledTimes(1);
         expect(mockCallback).toHaveBeenCalledWith(eventA);
     });
 
-    it("should NOT call the handler for the wrong event type", () => {
-        const handler = new EventHandler(eventA);
-        const mockCallback = jest.fn(() => false);
+    it("should NOT call the handler for the wrong event type", async () => {
+        const handler = new EventHandler(eventB);
+        const mockCallback = vi.fn(() => false);
 
-        handler.Handle(EventType.Test.B, mockCallback);
+        await handler.handle(EventType.Test.A, mockCallback);
 
         expect(mockCallback).not.toHaveBeenCalled();
     });
@@ -97,45 +115,47 @@ describe("EventHandler", () => {
     it("should consume the event if the handler returns true", async () => {
         const handler = new EventHandler(eventA);
 
-        const mockCallback = jest.fn(() => true);
+        const mockCallback = vi.fn(() => true);
 
-        handler.Handle(EventType.Test.A, mockCallback);
+        await handler.handle(EventType.Test.A, mockCallback);
 
         expect(await mockCallback).toHaveBeenCalledTimes(1);
-        expect(eventA.Consumed()).toBe(true);
+        expect(eventA.isConsumed()).toBe(true);
     });
 
     it("should NOT consume the event if the handler returns false", async () => {
         const handler = new EventHandler(eventA);
-        const mockCallback = jest.fn(() => false);
+        const mockCallback = vi.fn(() => false);
 
-        handler.Handle(EventType.Test.A, mockCallback);
+        await handler.handle(EventType.Test.A, mockCallback);
 
         expect(await mockCallback).toHaveBeenCalledTimes(1);
-        expect(eventA.Consumed()).toBe(false);
+        expect(eventA.isConsumed()).toBe(false);
     });
 
-    it("should NOT call the handler if the event is already consumed", () => {
-        eventA.Consume();
-        
-        const handler = new EventHandler(eventA);
-        const mockCallback = jest.fn(() => false);
+    it("should NOT call the handler if the event is already consumed", async () => {
+        eventA.consume();
 
-        handler.Handle(EventType.Test.A, mockCallback);
+        const handler = new EventHandler(eventA);
+        const mockCallback = vi.fn(() => false);
+
+        await handler.handle(EventType.Test.A, mockCallback);
 
         expect(mockCallback).not.toHaveBeenCalled();
     });
 
     it("should log the error and re-throw if the handler callback throws", async () => {
-        const errorSpy = jest.spyOn(Log, "Error").mockImplementation(() => {});
+        const errorSpy = vi.spyOn(Log, "error").mockImplementation(() => {});
         const handler = new EventHandler(eventA);
         const handlerError = new Error("handler failure");
-        const mockCallback = jest.fn(() => { throw handlerError; });
+        const mockCallback = vi.fn(() => {
+            throw handlerError;
+        });
 
-        await expect(handler.Handle(EventType.Test.A, mockCallback)).rejects.toThrow("handler failure");
-        expect(errorSpy).toHaveBeenCalledWith(
-            expect.stringContaining("handler failure")
+        await expect(handler.handle(EventType.Test.A, mockCallback)).rejects.toThrow(
+            "handler failure",
         );
+        expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("handler failure"));
 
         errorSpy.mockRestore();
     });

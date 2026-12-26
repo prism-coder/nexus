@@ -6,23 +6,23 @@
  * @enum {number}
  * @example
  * ```typescript
- * if (event.IsInCategory(EventCategory.User | EventCategory.Database)) {
+ * if (event.isInCategory(EventCategory.User | EventCategory.Database)) {
  *     // Is a user or database Event
  * }
  * ```
  */
 export enum EventCategory {
-    None        = 0,      // 0  - No category
+    None = 0, // 0  - No category
     Application = 1 << 0, // 1  - App lifecycle events
-    Network     = 1 << 1, // 2  - API events, WebSocket, etc.
-    Database    = 1 << 2, // 4  - Database I/O Events
-    User        = 1 << 3, // 8  - User-specific events (generic)
-    Custom      = 1 << 4, // 16 - For anything else that the app defines
+    Network = 1 << 1, // 2  - API events, WebSocket, etc.
+    Database = 1 << 2, // 4  - Database I/O Events
+    User = 1 << 3, // 8  - User-specific events (generic)
+    Custom = 1 << 4, // 16 - For anything else that the app defines
 }
 
 /**
  * Base abstract class for all Events.
- * 
+ *
  * Events are data packets that flow through the `LayerStack`
  * and can be consumed by Layers.
  *
@@ -38,7 +38,7 @@ export enum EventCategory {
  *         LoggedIn: "User:LoggedIn",
  *     }
  * }
- * 
+ *
  * // Define a payload interface.
  * export interface UserRegisteredPayload {
  *     userId: number;
@@ -104,7 +104,7 @@ export abstract class Event {
      * @returns {boolean} `true` if the `Event` is consumed, `false` otherwise.
      * @memberof Event
      */
-    public Consumed(): boolean {
+    public isConsumed(): boolean {
         return this.consumed;
     }
 
@@ -114,7 +114,7 @@ export abstract class Event {
      *
      * @memberof Event
      */
-    public Consume(): void {
+    public consume(): void {
         this.consumed = true;
     }
 
@@ -126,12 +126,12 @@ export abstract class Event {
      * @memberof Event
      * @example
      * ```typescript
-     * if (event.IsInCategory(EventCategory.Network)) {
+     * if (event.isInCategory(EventCategory.Network)) {
      *     // It's a network event
      * }
      * ```
      */
-    public IsInCategory(category: EventCategory): boolean {
+    public isInCategory(category: EventCategory): boolean {
         // Use bitwise AND to check if the category flag is set
         return (this.Category & category) !== 0;
     }

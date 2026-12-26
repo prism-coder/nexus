@@ -1,8 +1,8 @@
-import { Event } from "./Event";
+import type { Event } from "./Event";
 
 /**
  * The base abstract class for all Layers.
- * 
+ *
  * Layers are the building blocks of the Application,
  * each handling a specific piece of logic.
  *
@@ -17,27 +17,27 @@ import { Event } from "./Event";
  * class MyLayer extends Layer {
  *     private config: MyConfigService;
  *
- *     OnAttach(): void {
- *         // Get services from the locator.
- *         this.config = ServiceLocator.Get(MyConfigService);
- *         Log.Info("MyLayer attached! Port is: " + this.config.Get("PORT"));
+ *     onAttach(): void {
+ *         // get services from the locator.
+ *         this.config = ServiceLocator.get(MyConfigService);
+ *         Log.info("MyLayer attached! Port is: " + this.config.get("PORT"));
  *     }
  *
- *     OnDetach(): void {
- *         Log.Info("MyLayer detached");
+ *     onDetach(): void {
+ *         Log.info("MyLayer detached");
  *     }
  *
- *     OnUpdate(ts: number): void {
+ *     onUpdate(ts: number): void {
  *         // This code runs on every application tick.
  *     }
  *
- *     OnEvent(event: Event): void {
+ *     onEvent(event: Event): void {
  *         // Use the EventHandler to route events.
  *         const handler = new EventHandler(event);
- * 
- *         handler.Handle<MyCustomEvent>(EventType.MyCustom, (e) => {
- *             Log.Debug("Handled MyCustomEvent!");
- *             return true; // Consume the event.
+ *
+ *         handler.handle<MyCustomEvent>(EventType.MyCustom, (e) => {
+ *             Log.debug("Handled MyCustomEvent!");
+ *             return true; // consume the event.
  *         });
  *     }
  * }
@@ -53,7 +53,7 @@ export abstract class Layer {
      * @abstract
      * @memberof Layer
      */
-    abstract OnAttach(): void;
+    abstract onAttach(): void;
 
     /**
      * Method that fires when the Layer is Detached (popped)
@@ -64,7 +64,7 @@ export abstract class Layer {
      * @abstract
      * @memberof Layer
      */
-    abstract OnDetach(): void;
+    abstract onDetach(): void;
 
     /**
      * Method that fires every time the Application loop runs.
@@ -74,7 +74,7 @@ export abstract class Layer {
      * @param {number} ts The Timestep or Delta Time (in milliseconds).
      * @memberof Layer
      */
-    abstract OnUpdate(ts: number): void;
+    abstract onUpdate(ts: number): void;
 
     /**
      * Method that fires every time an Event is emitted to this Layer.
@@ -84,5 +84,5 @@ export abstract class Layer {
      * @param {Event} event The Event to be processed.
      * @memberof Layer
      */
-    abstract OnEvent(event: Event): void;
+    abstract onEvent(event: Event): void;
 }

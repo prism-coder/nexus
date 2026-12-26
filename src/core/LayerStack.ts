@@ -1,5 +1,5 @@
-import { Event } from "./Event";
-import { Layer } from "./Layer";
+import type { Event } from "./Event";
+import type { Layer } from "./Layer";
 import { Log } from "./Log";
 import { DuplicateLayerError, InvalidArgumentError, LayerNotFoundError } from "./Errors";
 
@@ -7,7 +7,7 @@ import { DuplicateLayerError, InvalidArgumentError, LayerNotFoundError } from ".
  * Manages the stack of layers for the `Application`.
  * This class handles the attachment, detachment and propagation
  * of updates and events through the layers.
- * 
+ *
  * This class is managed internally by the `Application`.
  *
  * @export
@@ -41,11 +41,11 @@ export class LayerStack {
      * @returns {void}
      * @memberof LayerStack
      */
-    public Shutdown(): void {
-        Log.Info("LayerStack::Shutdown - Detaching all layers");
+    public shutdown(): void {
+        Log.info("LayerStack::shutdown - Detaching all layers");
 
         for (const layer of this.layers) {
-            layer.OnDetach();
+            layer.onDetach();
         }
 
         this.layers = [];
@@ -61,26 +61,26 @@ export class LayerStack {
      * @throws {DuplicateLayerError} If the `Layer` is already in the stack.
      * @memberof LayerStack
      */
-    public PushLayer(layer: Layer): void {
+    public pushLayer(layer: Layer): void {
         if (!layer) {
             throw new InvalidArgumentError(
-                "LayerStack::PushLayer - 'layer' must not be null or undefined."
+                "LayerStack::pushLayer - 'layer' must not be null or undefined.",
             );
         }
 
         if (this.layers.indexOf(layer) !== -1) {
             throw new DuplicateLayerError(
-                `LayerStack::PushLayer - Layer '${layer.constructor.name}' is already in the stack.`
+                `LayerStack::pushLayer - Layer '${layer.constructor.name}' is already in the stack.`,
             );
         }
 
-        Log.Info(`LayerStack::PushLayer - Pushing layer: ${layer.constructor.name}`);
+        Log.info(`LayerStack::pushLayer - Pushing layer: ${layer.constructor.name}`);
 
         // Insert layer at the dedicated insert index.
         this.layers.splice(this.layerInsertIndex, 0, layer);
         this.layerInsertIndex++; // Increment index to keep overlays at the end.
 
-        layer.OnAttach();
+        layer.onAttach();
     }
 
     /**
@@ -92,25 +92,25 @@ export class LayerStack {
      * @throws {DuplicateLayerError} If the `Overlay` is already in the stack.
      * @memberof LayerStack
      */
-    public PushOverlay(overlay: Layer): void {
+    public pushOverlay(overlay: Layer): void {
         if (!overlay) {
             throw new InvalidArgumentError(
-                "LayerStack::PushOverlay - 'overlay' must not be null or undefined."
+                "LayerStack::pushOverlay - 'overlay' must not be null or undefined.",
             );
         }
 
         if (this.layers.indexOf(overlay) !== -1) {
             throw new DuplicateLayerError(
-                `LayerStack::PushOverlay - Overlay '${overlay.constructor.name}' is already in the stack.`
+                `LayerStack::pushOverlay - Overlay '${overlay.constructor.name}' is already in the stack.`,
             );
         }
 
-        Log.Info(`LayerStack::PushOverlay - Pushing overlay: ${overlay.constructor.name}`);
+        Log.info(`LayerStack::pushOverlay - Pushing overlay: ${overlay.constructor.name}`);
 
         // Overlays are just pushed to the end.
         this.layers.push(overlay);
 
-        overlay.OnAttach();
+        overlay.onAttach();
     }
 
     /**
@@ -121,10 +121,10 @@ export class LayerStack {
      * @throws {LayerNotFoundError} If the `Layer` is not found in the stack or is an overlay.
      * @memberof LayerStack
      */
-    public PopLayer(layer: Layer): void {
+    public popLayer(layer: Layer): void {
         if (!layer) {
             throw new InvalidArgumentError(
-                "LayerStack::PopLayer - 'layer' must not be null or undefined."
+                "LayerStack::popLayer - 'layer' must not be null or undefined.",
             );
         }
 
@@ -132,15 +132,15 @@ export class LayerStack {
 
         // Ensure layer exists and is a regular layer (before the overlay index).
         if (index > -1 && index < this.layerInsertIndex) {
-            Log.Info(`LayerStack::PopLayer - Popping layer: ${layer.constructor.name}`);
+            Log.info(`LayerStack::popLayer - Popping layer: ${layer.constructor.name}`);
 
-            layer.OnDetach();
+            layer.onDetach();
 
             this.layers.splice(index, 1);
             this.layerInsertIndex--; // Decrement the insert index.
         } else {
             throw new LayerNotFoundError(
-                `LayerStack::PopLayer - Layer '${layer.constructor.name}' was not found in the stack.`
+                `LayerStack::popLayer - Layer '${layer.constructor.name}' was not found in the stack.`,
             );
         }
     }
@@ -153,10 +153,10 @@ export class LayerStack {
      * @throws {LayerNotFoundError} If the `Overlay` is not found in the stack.
      * @memberof LayerStack
      */
-    public PopOverlay(overlay: Layer): void {
+    public popOverlay(overlay: Layer): void {
         if (!overlay) {
             throw new InvalidArgumentError(
-                "LayerStack::PopOverlay - 'overlay' must not be null or undefined."
+                "LayerStack::popOverlay - 'overlay' must not be null or undefined.",
             );
         }
 
@@ -164,14 +164,14 @@ export class LayerStack {
 
         // Ensure layer exists and is an overlay (at or after the overlay index).
         if (index > -1 && index >= this.layerInsertIndex) {
-            Log.Info(`LayerStack::PopOverlay - Popping overlay: ${overlay.constructor.name}`);
+            Log.info(`LayerStack::popOverlay - Popping overlay: ${overlay.constructor.name}`);
 
-            overlay.OnDetach();
+            overlay.onDetach();
 
             this.layers.splice(index, 1);
         } else {
             throw new LayerNotFoundError(
-                `LayerStack::PopOverlay - Overlay '${overlay.constructor.name}' was not found in the stack.`
+                `LayerStack::popOverlay - Overlay '${overlay.constructor.name}' was not found in the stack.`,
             );
         }
     }
@@ -182,7 +182,7 @@ export class LayerStack {
      * @returns {Layer[]} The array of layers.
      * @memberof LayerStack
      */
-    public GetLayers(): Layer[] {
+    public getLayers(): Layer[] {
         return this.layers;
     }
 
@@ -192,13 +192,14 @@ export class LayerStack {
      * @param {number} ts The `Application`'s timestep.
      * @memberof LayerStack
      */
-    public OnUpdate(ts: number): void {
+    public onUpdate(ts: number): void {
         for (const layer of this.layers) {
             try {
-                layer.OnUpdate(ts);
-            } catch (error: any) {
-                Log.Error(
-                    `LayerStack::OnUpdate - Unhandled error in layer '${layer.constructor.name}': ${error.message}`
+                layer.onUpdate(ts);
+            } catch (error: unknown) {
+                const message = error instanceof Error ? error.message : String(error);
+                Log.error(
+                    `LayerStack::onUpdate - Unhandled error in layer '${layer.constructor.name}': ${message}`,
                 );
             }
         }
@@ -211,17 +212,18 @@ export class LayerStack {
      * @param {Event} event The `Event` to propagate.
      * @memberof LayerStack
      */
-    public OnEvent(event: Event): void {
+    public onEvent(event: Event): void {
         for (let i = this.layers.length - 1; i >= 0; i--) {
-            if (event.Consumed()) {
+            if (event.isConsumed()) {
                 break;
             }
 
             try {
-                this.layers[i].OnEvent(event);
-            } catch (error: any) {
-                Log.Error(
-                    `LayerStack::OnEvent - Unhandled error in layer '${this.layers[i].constructor.name}': ${error.message}`
+                this.layers[i].onEvent(event);
+            } catch (error: unknown) {
+                const message = error instanceof Error ? error.message : String(error);
+                Log.error(
+                    `LayerStack::onEvent - Unhandled error in layer '${this.layers[i].constructor.name}': ${message}`,
                 );
             }
         }

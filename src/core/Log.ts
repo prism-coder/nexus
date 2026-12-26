@@ -27,12 +27,12 @@ export enum LogLevel {
     Info,
     Warning,
     Error,
-    Fatal
+    Fatal,
 }
 
 /**
  * The static `Log` class.
- * 
+ *
  * Responsible for logging messages to the Console.
  *
  * @export
@@ -42,15 +42,15 @@ export enum LogLevel {
  * import { Log, LogLevel } from "@prism-dev/nexus";
  *
  * // Set the minimum log level (optional)
- * Log.SetLevel(LogLevel.Debug);
+ * Log.setLevel(LogLevel.Debug);
  *
  * // Log messages
- * Log.Trace("This won't be seen if level is Debug.");
- * Log.Debug("A debug message.");
- * Log.Info("An info message.");
- * Log.Warning("A warning message.");
- * Log.Error("An error message.");
- * Log.Fatal("A fatal error message.");
+ * Log.trace("This won't be seen if level is Debug.");
+ * Log.debug("A debug message.");
+ * Log.info("An info message.");
+ * Log.warning("A warning message.");
+ * Log.error("An error message.");
+ * Log.fatal("A fatal error message.");
  * ```
  */
 export class Log {
@@ -86,12 +86,12 @@ export class Log {
      * @internal
      * @memberof Log
      */
-    public static Initialize(specification: LogSpecification): void {
-        this.Info("Log::Initialize - Initializing the Log");
+    public static initialize(specification: LogSpecification): void {
+        this.info("Log::initialize - Initializing the Log");
 
         this.specification = specification;
 
-        this.Info("Log::Initialize - Log has been initialized");
+        this.info("Log::initialize - Log has been initialized");
     }
 
     /**
@@ -102,7 +102,7 @@ export class Log {
      * @param {LogLevel} level The new Log Level to be set.
      * @memberof Log
      */
-    public static SetLevel(level: LogLevel): void {
+    public static setLevel(level: LogLevel): void {
         this.currentLevel = level;
     }
 
@@ -113,7 +113,7 @@ export class Log {
      * @param {string} name The new Log name.
      * @memberof Log
      */
-    public static SetAppName(name: string): void {
+    public static setAppName(name: string): void {
         this.specification.Name = name;
     }
 
@@ -124,8 +124,8 @@ export class Log {
      * @param {string} message The Log message.
      * @memberof Log
      */
-    public static Trace(message: string) {
-        this.Write(LogLevel.Trace, message);
+    public static trace(message: string) {
+        this.write(LogLevel.Trace, message);
     }
 
     /**
@@ -135,8 +135,8 @@ export class Log {
      * @param {string} message The Log message.
      * @memberof Log
      */
-    public static Debug(message: string): void {
-        this.Write(LogLevel.Debug, message);
+    public static debug(message: string): void {
+        this.write(LogLevel.Debug, message);
     }
 
     /**
@@ -146,8 +146,8 @@ export class Log {
      * @param {string} message The Log message.
      * @memberof Log
      */
-    public static Info(message: string): void {
-        this.Write(LogLevel.Info, message);
+    public static info(message: string): void {
+        this.write(LogLevel.Info, message);
     }
 
     /**
@@ -157,8 +157,8 @@ export class Log {
      * @param {string} message The Log message.
      * @memberof Log
      */
-    public static Warning(message: string): void {
-        this.Write(LogLevel.Warning, message);
+    public static warning(message: string): void {
+        this.write(LogLevel.Warning, message);
     }
 
     /**
@@ -168,8 +168,8 @@ export class Log {
      * @param {string} message The Log message.
      * @memberof Log
      */
-    public static Error(message: string): void {
-        this.Write(LogLevel.Error, message);
+    public static error(message: string): void {
+        this.write(LogLevel.Error, message);
     }
 
     /**
@@ -179,8 +179,8 @@ export class Log {
      * @param {string} message The Log message.
      * @memberof Log
      */
-    public static Fatal(message: string): void {
-        this.Write(LogLevel.Fatal, message);
+    public static fatal(message: string): void {
+        this.write(LogLevel.Fatal, message);
     }
 
     /**
@@ -190,7 +190,7 @@ export class Log {
      * @returns {LogSpecification} The `LogSpecification`.
      * @memberof Log
      */
-    public static GetSpecification(): LogSpecification {
+    public static getSpecification(): LogSpecification {
         return this.specification;
     }
 
@@ -204,24 +204,38 @@ export class Log {
      * @returns {void}
      * @memberof Log
      */
-    private static Write(level: LogLevel, message: string): void {
+    private static write(level: LogLevel, message: string): void {
         if (level < this.currentLevel) {
             return;
         }
 
         const now: Date = new Date();
-        const str: string = `${now.toISOString()} ${this.LevelToString(
-            level
-        )} ${this.GetProcessID()} --- [${this.specification.Name}]: ${message}`;
+        const str: string = `${now.toISOString()} ${this.levelToString(
+            level,
+        )} ${this.getProcessId()} --- [${this.specification.Name}]: ${message}`;
 
         switch (level) {
-            case LogLevel.Trace:    console.trace(str);     break;
-            case LogLevel.Debug:    console.debug(str);     break;
-            case LogLevel.Info:     console.info(str);      break;
-            case LogLevel.Warning:  console.warn(str);      break;
-            case LogLevel.Error:    console.error(str);     break;
-            case LogLevel.Fatal:    console.error(str);     break;
-            default:                console.log(str);       break;
+            case LogLevel.Trace:
+                console.trace(str);
+                break;
+            case LogLevel.Debug:
+                console.debug(str);
+                break;
+            case LogLevel.Info:
+                console.info(str);
+                break;
+            case LogLevel.Warning:
+                console.warn(str);
+                break;
+            case LogLevel.Error:
+                console.error(str);
+                break;
+            case LogLevel.Fatal:
+                console.error(str);
+                break;
+            default:
+                console.log(str);
+                break;
         }
     }
 
@@ -234,15 +248,22 @@ export class Log {
      * @returns {string} The string representation of the `LogLevel`.
      * @memberof Log
      */
-    private static LevelToString(level: LogLevel): string {
+    private static levelToString(level: LogLevel): string {
         switch (level) {
-            case LogLevel.Trace:    return "TRACE  ";
-            case LogLevel.Debug:    return "DEBUG  ";
-            case LogLevel.Info:     return "INFO   ";
-            case LogLevel.Warning:  return "WARN   ";
-            case LogLevel.Error:    return "ERROR  ";
-            case LogLevel.Fatal:    return "FATAL  ";
-            default:                return "UNKNOWN";
+            case LogLevel.Trace:
+                return "TRACE  ";
+            case LogLevel.Debug:
+                return "DEBUG  ";
+            case LogLevel.Info:
+                return "INFO   ";
+            case LogLevel.Warning:
+                return "WARN   ";
+            case LogLevel.Error:
+                return "ERROR  ";
+            case LogLevel.Fatal:
+                return "FATAL  ";
+            default:
+                return "UNKNOWN";
         }
     }
 
@@ -254,7 +275,7 @@ export class Log {
      * @returns {number} The process ID.
      * @memberof Log
      */
-    private static GetProcessID(): number {
+    private static getProcessId(): number {
         return process.pid;
     }
 }

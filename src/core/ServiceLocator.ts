@@ -1,11 +1,6 @@
-import { ServiceContainer, ServiceIdentifier } from "./ServiceContainer";
-import { Service } from "./Service";
-import {
-    AlreadyInitializedError,
-    InvalidArgumentError,
-    NotInitializedError,
-    ServiceNotFoundError,
-} from "./Errors";
+import type { ServiceContainer, ServiceIdentifier } from "./ServiceContainer";
+import type { Service } from "./Service";
+import { AlreadyInitializedError, InvalidArgumentError, NotInitializedError } from "./Errors";
 
 /**
  * A static `ServiceLocator` pattern implementation.
@@ -20,18 +15,18 @@ import {
  * @class ServiceLocator
  * @example
  * ```typescript
- * // In a Layer's OnAttach() method:
+ * // In a Layer's onAttach() method:
  * import { ServiceLocator } from "@prism-dev/nexus";
  * import { ConfigService } from "../Services/ConfigService";
  *
  * class MyLayer extends Layer {
  *     private config: ConfigService;
  *
- *     OnAttach(): void {
- *         // Get the service from the static locator.
- *         this.config = ServiceLocator.Get(ConfigService);
- *         const port = this.config.GetPort();
- *         Log.Info(`MyLayer attached, port is ${port}`);
+ *     onAttach(): void {
+ *         // get the service from the static locator.
+ *         this.config = ServiceLocator.get(ConfigService);
+ *         const port = this.config.getPort();
+ *         Log.info(`MyLayer attached, port is ${port}`);
  *     }
  *
  *     // ...
@@ -60,17 +55,17 @@ export class ServiceLocator {
      * @throws {AlreadyInitializedError} If the `ServiceLocator` has already been initialized.
      * @memberof ServiceLocator
      */
-    public static Initialize(container: ServiceContainer): void {
+    public static initialize(container: ServiceContainer): void {
         if (!container) {
             throw new InvalidArgumentError(
-                "ServiceLocator::Initialize - 'container' must not be null or undefined.",
+                "ServiceLocator::initialize - 'container' must not be null or undefined.",
             );
         }
 
         if (this.container) {
             throw new AlreadyInitializedError(
-                "ServiceLocator::Initialize - ServiceLocator has already been initialized! " +
-                    "Did you call 'ServiceLocator.Initialize()' more than once?",
+                "ServiceLocator::initialize - ServiceLocator has already been initialized! " +
+                    "Did you call 'ServiceLocator.initialize()' more than once?",
             );
         }
 
@@ -88,22 +83,22 @@ export class ServiceLocator {
      * @throws {NotInitializedError} If the `Service` hasn't been initialized.
      * @memberof ServiceLocator
      */
-    public static Get<T extends Service>(identifier: ServiceIdentifier<T>): T {
+    public static get<T extends Service>(identifier: ServiceIdentifier<T>): T {
         if (!this.container) {
             throw new NotInitializedError(
-                "ServiceLocator::Get - ServiceLocator has not been initialized! " +
-                    "Did you forget to call 'ServiceLocator.Initialize()'?",
+                "ServiceLocator::get - ServiceLocator has not been initialized! " +
+                    "Did you forget to call 'ServiceLocator.initialize()'?",
             );
         }
 
-        // The container.Get() will throw if the service isn't registered.
-        const service = this.container.Get(identifier);
+        // The container.get() will throw if the service isn't registered.
+        const service = this.container.get(identifier);
 
         // Ensure the Service is initialized.
-        if (!service.IsInitialized()) {
+        if (!service.isInitialized()) {
             throw new NotInitializedError(
-                `ServiceLocator::Get - An attempt was made to retrieve the service '${identifier.name}' before it was initialized. ` +
-                    `Did you forget to call 'app.InitializeServices()' in your main.ts file?`,
+                `ServiceLocator::get - An attempt was made to retrieve the service '${identifier.name}' before it was initialized. ` +
+                    `Did you forget to call 'app.initializeServices()' in your main.ts file?`,
             );
         }
 

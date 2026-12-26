@@ -1,4 +1,4 @@
-import { Service } from "./Service";
+import type { Service } from "./Service";
 import { Log } from "./Log";
 import {
     InvalidArgumentError,
@@ -16,9 +16,10 @@ import {
  * @template T The `Service` type.
  * @example
  * ```typescript
- * ServiceContainer.Get(DatabaseService)
+ * ServiceContainer.get(DatabaseService)
  * ```
  */
+// biome-ignore lint/suspicious/noExplicitAny: Constructor parameters are not used by the container.
 export type ServiceIdentifier<T extends Service> = new (...args: any[]) => T;
 
 /**
@@ -53,20 +54,17 @@ export class ServiceContainer {
      * @throws {ServiceAlreadyRegisteredError} If the `Service` is already registered.
      * @memberof ServiceContainer
      */
-    public Register<T extends Service>(
-        identifier: ServiceIdentifier<T>,
-        instance: T,
-    ): void {
+    public register<T extends Service>(identifier: ServiceIdentifier<T>, instance: T): void {
         if (!instance) {
             throw new InvalidArgumentError(
-                `ServiceContainer::Register - 'instance' must not be null or undefined.`,
+                `ServiceContainer::register - 'instance' must not be null or undefined.`,
             );
         }
 
         if (this.services.has(identifier)) {
             // This is a developer error, so we throw.
             throw new ServiceAlreadyRegisteredError(
-                `ServiceContainer::Register - Service already registered: '${identifier.name}'`,
+                `ServiceContainer::register - Service already registered: '${identifier.name}'`,
             );
         }
 
@@ -83,10 +81,10 @@ export class ServiceContainer {
      * @throws {ServiceNotFoundError} If the `Service` is not registered.
      * @memberof ServiceContainer
      */
-    public Get<T extends Service>(identifier: ServiceIdentifier<T>): T {
+    public get<T extends Service>(identifier: ServiceIdentifier<T>): T {
         if (!identifier) {
             throw new InvalidArgumentError(
-                "ServiceContainer::Get - 'identifier' must not be null or undefined."
+                "ServiceContainer::get - 'identifier' must not be null or undefined.",
             );
         }
 
@@ -94,8 +92,8 @@ export class ServiceContainer {
 
         if (!service) {
             throw new ServiceNotFoundError(
-                `ServiceContainer::Get - Service not found: '${identifier.name}'. ` +
-                    `Did you forget to call 'app.RegisterService()'?`,
+                `ServiceContainer::get - Service not found: '${identifier.name}'. ` +
+                    `Did you forget to call 'app.registerService()'?`,
             );
         }
 
@@ -103,35 +101,32 @@ export class ServiceContainer {
     }
 
     /**
-     * Calls the `Initialize()` method on all registered services.
+     * Calls the `initialize()` method on all registered services.
      *
      * @returns {Promise<void>}
      * @memberof ServiceContainer
      */
-    public async Initialize(): Promise<void> {
-        Log.Info("ServiceContainer::Initialize - Initializing all services...");
+    public async initialize(): Promise<void> {
+        Log.info("ServiceContainer::initialize - Initializing all services...");
 
         for (const [identifier, service] of this.services) {
             try {
-                Log.Info(
-                    `ServiceContainer::Initialize - Initializing service: ${identifier.name}`,
-                );
-                await service.Initialize();
-            } catch (error: any) {
-                Log.Error(
-                    `ServiceContainer::Initialize - Failed to initialize service '${identifier.name}': ${error.message}`,
+                Log.info(`ServiceContainer::initialize - Initializing service: ${identifier.name}`);
+                await service.initialize();
+            } catch (error: unknown) {
+                const message = error instanceof Error ? error.message : String(error);
+                Log.error(
+                    `ServiceContainer::initialize - Failed to initialize service '${identifier.name}': ${message}`,
                 );
                 throw error;
             }
         }
 
-        Log.Info(
-            "ServiceContainer::Initialize - All services have been initialized",
-        );
+        Log.info("ServiceContainer::initialize - All services have been initialized");
     }
 
     /**
-     * Calls the `Shutdown()` method on all registered services.
+     * Calls the `shutdown()` method on all registered services.
      *
      * @returns {Promise<void>}
      * @throws {ServiceShutdownError} If one or more services fail to shut down. The error message will contain details on which services failed.
@@ -140,34 +135,31 @@ export class ServiceContainer {
      * The error message in the thrown `ServiceShutdownError` will contain details on which services failed to shut down and their respective error messages.
      * @memberof ServiceContainer
      */
-    public async Shutdown(): Promise<void> {
-        Log.Info("ServiceContainer::Shutdown - Shutting down all services...");
+    public async shutdown(): Promise<void> {
+        Log.info("ServiceContainer::shutdown - Shutting down all services...");
 
         const errors: string[] = [];
 
         for (const [identifier, service] of this.services) {
-            Log.Info(
-                `ServiceContainer::Shutdown - Shutting down service: ${identifier.name}`,
-            );
+            Log.info(`ServiceContainer::shutdown - Shutting down service: ${identifier.name}`);
 
             try {
-                await service.Shutdown();
-            } catch (error: any) {
-                Log.Error(
-                    `ServiceContainer::Shutdown - Failed to shut down service '${identifier.name}': ${error.message}`,
+                await service.shutdown();
+            } catch (error: unknown) {
+                const message = error instanceof Error ? error.message : String(error);
+                Log.error(
+                    `ServiceContainer::shutdown - Failed to shut down service '${identifier.name}': ${message}`,
                 );
-                errors.push(`'${identifier.name}': ${error.message}`);
+                errors.push(`'${identifier.name}': ${message}`);
             }
         }
 
         if (errors.length > 0) {
             throw new ServiceShutdownError(
-                `ServiceContainer::Shutdown - One or more services failed to shut down:\n${errors.join("\n")}`,
+                `ServiceContainer::shutdown - One or more services failed to shut down:\n${errors.join("\n")}`,
             );
         }
 
-        Log.Info(
-            "ServiceContainer::Shutdown - All services have been shut down",
-        );
+        Log.info("ServiceContainer::shutdown - All services have been shut down");
     }
 }
