@@ -35,7 +35,7 @@ vi.mock("../../src/core/Log", () => ({
         error: vi.fn(),
         fatal: vi.fn(),
         setAppName: vi.fn(),
-        getSpecification: vi.fn(() => ({ Name: "MockLog" })),
+        getSpecification: vi.fn(() => ({ name: "MockLog" })),
     },
 }));
 
@@ -70,7 +70,7 @@ describe("Application", () => {
     beforeEach(() => {
         vi.clearAllMocks();
 
-        spec = { Name: "TestApp", RunLoop: true };
+        spec = { name: "TestApp", runLoop: true };
         app = new Application(spec);
     });
 
@@ -90,12 +90,12 @@ describe("Application", () => {
 
     it("should create a new instance", () => {
         expect(app).toBeInstanceOf(Application);
-        const app2 = new Application({ Name: "App2" });
+        const app2 = new Application({ name: "App2" });
         expect(app2).not.toBe(app);
     });
 
     it("should initialize all core components on create", () => {
-        expect(Log.initialize).toHaveBeenCalledWith(expect.objectContaining({ Name: "TestApp" }));
+        expect(Log.initialize).toHaveBeenCalledWith(expect.objectContaining({ name: "TestApp" }));
         expect(ServiceLocator.initialize).toHaveBeenCalledWith(mockContainerInstance);
         expect(EventBus.initialize).toHaveBeenCalledWith(expect.any(Function));
     });
@@ -138,7 +138,7 @@ describe("Application", () => {
         expect(mockLayerStackInstance.onEvent).toHaveBeenCalledWith(mockEvent);
     });
 
-    it("should run the tick loop when RunLoop is true", () => {
+    it("should run the tick loop when runLoop is true", () => {
         app.run();
 
         expect(mockLayerStackInstance.onUpdate).toHaveBeenCalledTimes(1);
@@ -146,10 +146,10 @@ describe("Application", () => {
         expect(mockLayerStackInstance.onUpdate).toHaveBeenCalledTimes(2);
     });
 
-    it("should NOT run the tick loop when RunLoop is false", () => {
+    it("should NOT run the tick loop when runLoop is false", () => {
         const apiSpec: ApplicationSpecification = {
-            Name: "API",
-            RunLoop: false,
+            name: "API",
+            runLoop: false,
         };
 
         const apiApp = new Application(apiSpec);
@@ -215,15 +215,15 @@ describe("Application", () => {
         expect(mockProcessExit).toHaveBeenCalledWith(0);
     });
 
-    it("should throw InvalidArgumentError if Name is empty", () => {
+    it("should throw InvalidArgumentError if name is empty", () => {
         expect(() => {
-            new Application({ Name: "" });
+            new Application({ name: "" });
         }).toThrow(InvalidArgumentError);
     });
 
-    it("should throw InvalidArgumentError if Name is whitespace", () => {
+    it("should throw InvalidArgumentError if name is whitespace", () => {
         expect(() => {
-            new Application({ Name: "   " });
+            new Application({ name: "   " });
         }).toThrow(InvalidArgumentError);
     });
 

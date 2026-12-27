@@ -21,7 +21,7 @@ export interface ApplicationSpecification {
      * @type {string}
      * @memberof ApplicationSpecification
      */
-    Name: string;
+    name: string;
 
     /**
      * If `true`, the application will run a continuous update loop (`tick`).
@@ -32,7 +32,7 @@ export interface ApplicationSpecification {
      * @type {boolean}
      * @memberof ApplicationSpecification
      */
-    RunLoop?: boolean;
+    runLoop?: boolean;
 }
 
 /**
@@ -46,11 +46,11 @@ export interface ApplicationSpecification {
  * @example
  * ```typescript
  * // Example 1: API Mode (Default)
- * const app = new Application({ Name: "MyAPI" });
+ * const app = new Application({ name: "MyAPI" });
  * app.run(); // Runs without a loop, waiting for events.
  *
  * // Example 2: Game Loop Mode
- * const app = new Application({ Name: "MyGame", RunLoop: true });
+ * const app = new Application({ name: "MyGame", runLoop: true });
  * app.run(); // Starts the continuous tick loop.
  * ```
  */
@@ -114,13 +114,13 @@ export class Application {
      * Creates an instance of `Application`.
      *
      * @param {ApplicationSpecification} specification The `ApplicationSpecification`.
-     * @throws {InvalidArgumentError} If the `Name` in the specification is null, undefined, or empty.
+     * @throws {InvalidArgumentError} If the `name` in the specification is null, undefined, or empty.
      * @memberof Application
      */
     constructor(specification: ApplicationSpecification) {
-        if (!specification.Name?.trim()) {
+        if (!specification.name?.trim()) {
             throw new InvalidArgumentError(
-                "Application::constructor - 'Name' must be a non-empty string.",
+                "Application::constructor - 'name' must be a non-empty string.",
             );
         }
 
@@ -132,7 +132,7 @@ export class Application {
     /**
      * Starts the application.
      *
-     * If `RunLoop` is `true`, it starts the non-blocking main loop, which will
+     * If `runLoop` is `true`, it starts the non-blocking main loop, which will
      * begin processing `onUpdate` ticks for all layers.
      * Otherwise, it runs in Event-Driven mode.
      *
@@ -145,7 +145,7 @@ export class Application {
         this.running = true;
 
         // Only start the `tick` if the configuration requests it.
-        if (this.specification.RunLoop) {
+        if (this.specification.runLoop) {
             Log.info("Application::run - Starting Main Loop (tick Mode)");
 
             // initialize `lastTickTime` *before* starting the loop.
@@ -303,7 +303,7 @@ export class Application {
 
         // If we are NOT in a loop, we need to trigger shutdown manually immediately,
         // because the tick() won't be there to detect `running = false`.
-        if (!this.specification.RunLoop) {
+        if (!this.specification.runLoop) {
             this.shutdown();
         }
     }
@@ -340,7 +340,7 @@ export class Application {
 
         // Create the `LogSpecification`.
         const logSpecification: LogSpecification = {
-            Name: this.specification.Name,
+            name: this.specification.name,
         };
 
         // initialize the Log.
