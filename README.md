@@ -46,7 +46,7 @@ npm install -g @prism-dev/nexus-cli
 
 The CLI allows you to instantly generate:
 
-- **Projects:** `nexus create:project <project-name>` _(Sets up TS, directory structure, and config)_
+- **Projects:** `nexus create:project <ProjectName>` _(Sets up TS, directory structure, and config)_
 
 - **Layers:** `nexus create:layer <LayerName>`
 
@@ -96,13 +96,13 @@ class MyLayer extends Layer {
     onUpdate(ts: number): void {}
 
     onEvent(event: Event): void {
-        Log.info(`MyLayer saw event: ${event.Name}`);
+        Log.info(`MyLayer saw event: ${event.name}`);
     }
 }
 
 // 2. Create the Application.
 (async () => {
-    const spec: ApplicationSpecification = { Name: "MyApp" };
+    const spec: ApplicationSpecification = { name: "MyApp" };
     const app: Application = new Application(spec);
 
     try {
