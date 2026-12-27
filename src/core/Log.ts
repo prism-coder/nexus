@@ -12,7 +12,7 @@ export interface LogSpecification {
      * @type {string}
      * @memberof LogSpecification
      */
-    Name: string;
+    name: string;
 }
 
 /**
@@ -63,7 +63,7 @@ export class Log {
      * @memberof Log
      */
     private static specification: LogSpecification = {
-        Name: "NexusApp",
+        name: "NexusApp",
     };
 
     /**
@@ -114,7 +114,7 @@ export class Log {
      * @memberof Log
      */
     public static setAppName(name: string): void {
-        this.specification.Name = name;
+        this.specification.name = name;
     }
 
     /**
@@ -212,7 +212,7 @@ export class Log {
         const now: Date = new Date();
         const str: string = `${now.toISOString()} ${this.levelToString(
             level,
-        )} ${this.getProcessId()} --- [${this.specification.Name}]: ${message}`;
+        )} ${this.getProcessId()} --- [${this.specification.name}]: ${message}`;
 
         switch (level) {
             case LogLevel.Trace:

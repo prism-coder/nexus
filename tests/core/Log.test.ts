@@ -31,14 +31,14 @@ describe("Log", () => {
     });
 
     it("should initialize and set app name", () => {
-        const spec: LogSpecification = { Name: "MyApp" };
+        const spec: LogSpecification = { name: "MyApp" };
         Log.initialize(spec);
 
         expect(Log.getSpecification()).toEqual(spec);
         expect(consoleInfoSpy).toHaveBeenCalledTimes(2);
 
         Log.setAppName("OtherApp");
-        expect(Log.getSpecification().Name).toBe("OtherApp");
+        expect(Log.getSpecification().name).toBe("OtherApp");
     });
 
     it("should write logs based on level", () => {
