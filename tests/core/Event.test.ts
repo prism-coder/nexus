@@ -1,9 +1,9 @@
 import { Event, EventCategory } from "../../src";
 
 class MockEvent extends Event {
-    Name = "Mock";
-    Category = EventCategory.Database | EventCategory.Network;
-    Type = "Mock:Test";
+    name = "Mock";
+    category = EventCategory.Database | EventCategory.Network;
+    type = "Mock:Test";
 }
 
 describe("Event", () => {

@@ -27,9 +27,9 @@ const EventType = {
 };
 
 class MockEvent extends Event {
-    Name = "MockEvent";
-    Category = EventCategory.None;
-    Type = EventType.None;
+    name = "MockEvent";
+    category = EventCategory.None;
+    type = EventType.None;
 }
 
 vi.spyOn(Log, "info").mockImplementation(() => {});

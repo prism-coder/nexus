@@ -10,15 +10,15 @@ const EventType = {
 };
 
 class TestEventA extends Event {
-    Name = "TestA";
-    Category = EventCategory.Custom;
-    Type = EventType.Test.A;
+    name = "TestA";
+    category = EventCategory.Custom;
+    type = EventType.Test.A;
 }
 
 class TestEventB extends Event {
-    Name = "TestB";
-    Category = EventCategory.Application;
-    Type = EventType.Test.B;
+    name = "TestB";
+    category = EventCategory.Application;
+    type = EventType.Test.B;
 }
 
 describe("EventHandler", () => {
@@ -37,19 +37,19 @@ describe("EventHandler", () => {
     });
 
     it("should throw InvalidArgumentError if constructed with an event that has a null category", () => {
-        const badEvent = { Category: null, Type: "Test:A" } as unknown as Event;
+        const badEvent = { category: null, type: "Test:A" } as unknown as Event;
         expect(() => new EventHandler(badEvent)).toThrow(InvalidArgumentError);
     });
 
     it("should throw InvalidArgumentError if constructed with an event that has an invalid category value", () => {
-        const badEvent = { Category: 999, Type: "Test:A" } as unknown as Event;
+        const badEvent = { category: 999, type: "Test:A" } as unknown as Event;
         expect(() => new EventHandler(badEvent)).toThrow(InvalidArgumentError);
     });
 
     it("should accept the zero-valued None category", () => {
         const noneEvent = {
-            Category: EventCategory.None,
-            Type: "Test:None",
+            category: EventCategory.None,
+            type: "Test:None",
         } as unknown as Event;
 
         expect(() => new EventHandler(noneEvent)).not.toThrow();
@@ -57,20 +57,20 @@ describe("EventHandler", () => {
 
     it("should accept combined category flags", () => {
         const combinedEvent = {
-            Category: EventCategory.Database | EventCategory.Network,
-            Type: "Test:Combined",
+            category: EventCategory.Database | EventCategory.Network,
+            type: "Test:Combined",
         } as unknown as Event;
 
         expect(() => new EventHandler(combinedEvent)).not.toThrow();
     });
 
     it("should throw InvalidArgumentError if constructed with an event that has a null type", () => {
-        const badEvent = { Category: EventCategory.Custom, Type: null } as unknown as Event;
+        const badEvent = { category: EventCategory.Custom, type: null } as unknown as Event;
         expect(() => new EventHandler(badEvent)).toThrow(InvalidArgumentError);
     });
 
     it("should throw InvalidArgumentError if constructed with an event that has a whitespace-only type", () => {
-        const badEvent = { Category: EventCategory.Custom, Type: "   " } as unknown as Event;
+        const badEvent = { category: EventCategory.Custom, type: "   " } as unknown as Event;
         expect(() => new EventHandler(badEvent)).toThrow(InvalidArgumentError);
     });
 

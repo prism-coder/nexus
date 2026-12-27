@@ -47,14 +47,14 @@ export enum EventCategory {
  *
  * // Create your custom event class.
  * export class UserRegisteredEvent extends Event {
- *     public readonly Name: string = "UserRegistered";
- *     public readonly Category: EventCategory = EventCategory.User;
- *     public readonly Type: string = EventType.User.Registered;
- *     public readonly Payload: UserRegisteredPayload;
+ *     public readonly name: string = "UserRegistered";
+ *     public readonly category: EventCategory = EventCategory.User;
+ *     public readonly type: string = EventType.User.Registered;
+ *     public readonly payload: UserRegisteredPayload;
  *
  *     constructor(payload: UserRegisteredPayload) {
  *         super();
- *         this.Payload = payload;
+ *         this.payload = payload;
  *     }
  * }
  * ```
@@ -69,16 +69,16 @@ export abstract class Event {
      * @type {string}
      * @memberof Event
      */
-    public abstract readonly Name: string;
+    public abstract readonly name: string;
 
     /**
-     * The Category of the `Event`.
+     * The category of the `Event`.
      *
      * @abstract
      * @type {EventCategory}
      * @memberof Event
      */
-    public abstract readonly Category: EventCategory;
+    public abstract readonly category: EventCategory;
 
     /**
      * The specific type of the `Event`.
@@ -87,7 +87,7 @@ export abstract class Event {
      * @type {string}
      * @memberof Event
      */
-    public abstract readonly Type: string;
+    public abstract readonly type: string;
 
     /**
      * Flag indicating if the `Event` has been consumed.
@@ -133,6 +133,6 @@ export abstract class Event {
      */
     public isInCategory(category: EventCategory): boolean {
         // Use bitwise AND to check if the category flag is set
-        return (this.Category & category) !== 0;
+        return (this.category & category) !== 0;
     }
 }

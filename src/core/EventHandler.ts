@@ -73,8 +73,8 @@ export class EventHandler {
      *
      * @param {Event} event The `Event` to be handled.
      * @throws {InvalidArgumentError} If `event` is null or undefined.
-     * @throws {InvalidArgumentError} If `event.Category` is null, undefined, or an invalid EventCategory.
-     * @throws {InvalidArgumentError} If `event.Type` is null, undefined, or an empty string.
+     * @throws {InvalidArgumentError} If `event.category` is not a valid EventCategory.
+     * @throws {InvalidArgumentError} If `event.type` is null, undefined, or an empty string.
      * @memberof EventHandler
      */
     constructor(event: Event) {
@@ -85,19 +85,19 @@ export class EventHandler {
         }
 
         if (
-            typeof event.Category !== "number" ||
-            !Number.isInteger(event.Category) ||
-            event.Category < 0 ||
-            event.Category !== (event.Category & EventHandler.validCategoryMask)
+            typeof event.category !== "number" ||
+            !Number.isInteger(event.category) ||
+            event.category < 0 ||
+            event.category !== (event.category & EventHandler.validCategoryMask)
         ) {
             throw new InvalidArgumentError(
-                "EventHandler::constructor - 'event.Category' must be a valid EventCategory.",
+                "EventHandler::constructor - 'event.category' must be a valid EventCategory.",
             );
         }
 
-        if (!event.Type?.trim()) {
+        if (!event.type?.trim()) {
             throw new InvalidArgumentError(
-                "EventHandler::constructor - 'event.Type' must be a non-empty string.",
+                "EventHandler::constructor - 'event.type' must be a non-empty string.",
             );
         }
 
@@ -134,7 +134,7 @@ export class EventHandler {
         }
 
         // If the Event is already consumed or types don't match, do nothing.
-        if (this.event.isConsumed() || this.event.Type !== type) {
+        if (this.event.isConsumed() || this.event.type !== type) {
             return;
         }
 
