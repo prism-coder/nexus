@@ -42,7 +42,7 @@ export abstract class Service {
      * @type {boolean}
      * @memberof Service
      */
-    protected Initialized: boolean = false;
+    protected initialized: boolean = false;
 
     /**
      * Method that fires when the `Service` is initialized
@@ -53,7 +53,7 @@ export abstract class Service {
      */
     public async initialize(): Promise<void> {
         await this.onInitialize();
-        this.Initialized = true;
+        this.initialized = true;
     }
 
     /**
@@ -65,7 +65,7 @@ export abstract class Service {
      */
     public async shutdown(): Promise<void> {
         await this.onShutdown();
-        this.Initialized = false;
+        this.initialized = false;
     }
 
     /**
@@ -75,7 +75,7 @@ export abstract class Service {
      * @memberof Service
      */
     public isInitialized(): boolean {
-        return this.Initialized;
+        return this.initialized;
     }
 
     /**
